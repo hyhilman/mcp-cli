@@ -1,0 +1,49 @@
+name: AWS image
+
+# Builds images/aws (mcp-cli + AWS tools) as ghcr.io/<owner>/mcp-cli-aws:<images/aws/VERSION>. Runs when
+# images/aws changes on main, or by hand. Bump images/aws/VERSION for a new tag; an existing tag is rebuilt.
+
+on:
+  push:
+    branches: [main]
+    paths: ["images/aws/**", ".github/workflows/aws-image.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: echo "version=$(tr -d '[:space:]' < images/aws/VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: images/aws
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/mcp-cli-aws:${{ steps.version.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/mcp-cli-aws:latest

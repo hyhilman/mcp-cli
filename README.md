@@ -183,6 +183,12 @@ text in its output, which catches expiry between health checks. When blocked:
 - Every command run is logged (tool, argv, exit code, duration) to stderr.
   `MCP_CLI_LOG=debug` gives more detail.
 
+## AWS image
+
+`images/aws` builds `ghcr.io/hyhilman/mcp-cli-aws`: mcp-cli plus AWS CLI v2, `mcp-proxy-for-aws`, `mcp-proxy` and
+the `aws-obs` tool script. Workflow `aws-image.yml` publishes it when `images/aws` changes; the tag is
+`images/aws/VERSION`.
+
 ## Releases
 
 Bumping `version` in `Cargo.toml` on `main` tags `v<version>`, builds the
